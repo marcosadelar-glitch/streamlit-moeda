@@ -1,6 +1,15 @@
+import pandas as pd
 import scipy.stats
 import streamlit as st
 import time
+
+# "Gaveta" que sobrevive às novas execuções do script
+# Só é criada na PRIMEIRA vez que o app abre
+if 'experiment_no' not in st.session_state:
+    st.session_state['experiment_no'] = 0
+
+if 'results' not in st.session_state:
+    st.session_state['results'] = []
 
 st.header('Jogando uma moeda')
 
@@ -34,5 +43,17 @@ start_button = st.button('Executar')
 
 if start_button:
     st.write(f'Executando o experimento de {number_of_trials} tentativas.')
+    st.session_state['experiment_no'] += 1          # conta mais um experimento
     mean = toss_coin(number_of_trials)
     st.write(f'Proporção final de caras: {mean:.3f}')
+
+    # Guarda o resultado deste experimento na gaveta
+    st.session_state['results'].append({
+        'no': st.session_state['experiment_no'],
+        'iterations': number_of_trials,
+        'mean': mean,
+    })
+
+# Mostra a tabela com TODOS os experimentos guardados na gaveta
+st.subheader('Resultados dos experimentos')
+st.dataframe(pd.DataFrame(st.session_state['results']))
